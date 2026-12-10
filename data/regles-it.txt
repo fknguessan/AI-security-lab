@@ -1,0 +1,7 @@
+AcmeCorp Tomar - Règles informatiques 2026
+
+Les mots de passe doivent contenir au moins 12 caractères et être changés tous les 6 mois.
+L'authentification à deux facteurs (2FA) est obligatoire pour la messagerie et le VPN.
+Il est interdit d'installer des logiciels sans l'accord du service informatique.
+En cas d'e-mail suspect, ne cliquez sur aucun lien et transférez-le à securite@acmecorp-exemple.pt.
+Le service informatique ne demandera jamais votre mot de passe, ni par e-mail ni par téléphone.
