@@ -1,0 +1,37 @@
+# --- Historique Git : contient TOUS les anciens fichiers, même supprimés (F7) ---
+.git
+.gitignore
+
+# --- Secrets possibles : ne doivent JAMAIS entrer dans une image (F7) ---
+.env
+*.key
+*.pem
+
+# --- Documents confidentiels : retirés de l'assistant (correctifs F3 et F4) ---
+data/salaires.txt
+data/secret.txt
+
+# --- Base vectorielle locale : contient le TEXTE des documents.
+#     L'API la recrée elle-même au démarrage, à partir de data/ ---
+db/
+
+# --- Ton travail personnel : rapport d'audit, notes, scripts de test ---
+*.md
+notes-*
+observations*
+verif_*.py
+temperature.py
+embeddings.py
+
+# --- Fichiers de construction et d'environnement, inutiles dans l'image ---
+Dockerfile*
+.dockerignore
+.devcontainer
+.pre-commit-config.yaml
+__pycache__
+*.pyc
+
+# --- Dossier de notes et scripts d'exercice : inutiles pour l'API (minimisation) ---
+notes
+chatbot.py
+rag.py
