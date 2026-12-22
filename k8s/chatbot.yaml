@@ -1,0 +1,62 @@
+# ---------- 1. Le Deployment : il lance et surveille le conteneur du chatbot ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatbot
+spec:
+  replicas: 1                      # 1 seule copie : suffisant pour le labo
+  selector:
+    matchLabels:
+      app: chatbot                 # le Deployment gère les pods qui ont cette étiquette
+  template:
+    metadata:
+      labels:
+        app: chatbot
+    spec:
+      # Le pod n'a pas besoin de parler à l'API Kubernetes :
+      # on ne lui donne donc pas le jeton du compte de service (moindre privilège).
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true         # Kubernetes REFUSE de démarrer le pod si l'image tourne en root
+        runAsUser: 1000            # le même utilisateur que "USER 1000" dans ton Dockerfile
+        seccompProfile:
+          type: RuntimeDefault     # filtre les appels système dangereux vers le noyau
+      containers:
+        - name: chatbot
+          image: chatbot:v2
+          
+          imagePullPolicy: Never   # utilise l'image importée avec k3d, ne la cherche pas sur Internet
+          ports:
+            - containerPort: 8000
+          env:
+            # La clé est lue dans le secret "gemini" au démarrage :
+            # elle n'est écrite ni dans l'image ni dans ce fichier.
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gemini
+                  key: GEMINI_API_KEY
+          securityContext:
+            allowPrivilegeEscalation: false   # le processus ne peut pas gagner plus de droits
+            capabilities:
+              drop: ["ALL"]                   # retire tous les "super-pouvoirs" Linux
+          resources:
+            requests:              # ce que Kubernetes réserve pour le pod
+              memory: "512Mi"
+              cpu: "250m"
+            limits:                # le maximum autorisé : protège le cluster si l'API s'emballe
+              memory: "1Gi"
+              cpu: "1"
+---
+# ---------- 2. Le Service : une adresse stable pour joindre le chatbot DANS le cluster ----------
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatbot
+spec:
+  type: ClusterIP                  # accessible seulement depuis l'intérieur du cluster, pas d'Internet
+  selector:
+    app: chatbot                   # envoie le trafic aux pods qui ont cette étiquette
+  ports:
+    - port: 8000
+      targetPort: 8000
