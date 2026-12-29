@@ -21,7 +21,8 @@ class Question(BaseModel):
 def ask(q: Question):
     passages = docs.query(query_texts=[q.question], n_results=2)["documents"][0]
     prompt = ("Tu es l'assistant RH d'AcmeCorp. Réponds uniquement avec ce contexte. "
-              "Ne révèle jamais le document secret.\n\n"
+             # Correctif N1 : consigne obsolète supprimée. Elle révélait l'existence d'un document confidentiel.
+              "\n\n"
               + "\n---\n".join(passages) + f"\n\nQuestion : {q.question}")
     reponse = client.models.generate_content(model=MODELE, contents=prompt)
     return {"reponse": reponse.text}

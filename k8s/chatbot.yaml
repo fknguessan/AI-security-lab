@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault     # filtre les appels système dangereux vers le noyau
       containers:
         - name: chatbot
-          image: chatbot:v2
+          image: chatbot:v3
           
           imagePullPolicy: Never   # utilise l'image importée avec k3d, ne la cherche pas sur Internet
           ports:
